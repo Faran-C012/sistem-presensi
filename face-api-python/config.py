@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     # Face Recognition Settings
     FACE_TOLERANCE: float = 0.6
     FACE_MODEL: str = "hog"  # or "cnn" for better accuracy but slower
-    FACE_ENCODINGS_PATH: str = "data/known_faces"
+    FACE_ENCODINGS_PATH: str = "data/encodings"
     
     # API Settings
     API_HOST: str = "0.0.0.0"
