@@ -11,7 +11,7 @@ if ($_SESSION['peran'] != '0') {
     header("location: ../auth");
     exit;
 } else {
-?>
+    ?>
     <!DOCTYPE html>
     <html lang="en" class="dark mode">
 
@@ -63,29 +63,16 @@ if ($_SESSION['peran'] != '0') {
                                     <div class="card-body">
 
                                         <!-- Tombol Tambah Start-->
-                                        <button class="btn btn-info btn-md" data-toggle="modal" data-target="#modal-tambah">
+                                        <button class="btn btn-primary btn-md" data-toggle="modal"
+                                            data-target="#modal-tambah">
                                             <i class="fas fa-plus"></i> Tambah Data
                                         </button>
                                         <!-- Tombol Tambah End-->
 
                                         <!-- Tombol Import Start-->
-                                        <button class="btn btn-success ml-2" type="button" data-toggle="modal" data-target="#modal-import"><i class="fas fa-file-excel"></i> Import Data</button>
+                                        <a href="import.php" class="btn btn-success ml-2"><i class="fas fa-file-excel">
+                                                Import Excel</i></a>
                                         <!-- Tombol Import End-->
-
-                                        <!-- Tombol Reset Start-->
-                                        <button type="button" class="btn btn-danger ml-2" data-toggle="modal" data-target="#modal-reset">
-                                            <i class="fas fa-undo"> Reset</i>
-                                        </button>
-                                        <!-- Tombol Reset End-->
-
-                                        <!-- tombol export srart -->
-                                        <a href="pdf.php" class="btn btn-primary ml-2"><i class="fas fa-file-pdf"> Export PDF</i></a>
-                                        <!-- tombol export end -->
-
-                                        <!-- tombol Excel srart -->
-                                        <a href="excel.php" class="btn btn-primary ml-2"><i class="fas fa-file-excel"> Export Exel</i></a>
-                                        <!-- tombol Excel end -->
-
                                         <p></p>
                                         <table id="example1" class="table table-bordered table-striped">
                                             <thead>
@@ -102,40 +89,49 @@ if ($_SESSION['peran'] != '0') {
                                             </thead>
                                             <tbody>
                                                 <?php
-                                                $query_mahasiswa = mysqli_query($conn, "SELECT * FROM tb_mahasiswa") or die(mysqli_error($conn));
+                                                $query_mahasiswa = mysqli_query($conn, "SELECT 
+                                                                                                            s.id, 
+                                                                                                            s.nisn, 
+                                                                                                            s.name, 
+                                                                                                            c.name AS class_name, 
+                                                                                                            s.email,
+                                                                                                            s.class_id, 
+                                                                                                            s.phone,
+                                                                                                            f.encoding AS face_encoding
+                                                                                                        FROM students s
+                                                                                                        LEFT JOIN classes c ON s.class_id = c.id
+                                                                                                        LEFT JOIN face_encodings f ON s.id = f.student_id
+                                                                                                    ") or die(mysqli_error($conn));
                                                 $rv = mysqli_num_rows($query_mahasiswa);
                                                 $no_urut = 1;
 
                                                 if ($rv > 0) {
                                                     while ($row = mysqli_fetch_array($query_mahasiswa)) {
-                                                ?>
+                                                        ?>
                                                         <tr>
                                                             <td><?= $no_urut++; ?></td>
-                                                            <td><?= $row['nim']; ?></td>
-                                                            <td><?= $row['nama_mahasiswa']; ?></td>
-                                                            <td><?= $row['no_hp']; ?></td>
+                                                            <td><?= $row['nisn']; ?></td>
+                                                            <td><?= $row['name']; ?></td>
+                                                            <td><?= $row['phone']; ?></td>
                                                             <td><?= $row['email']; ?></td>
-                                                            <td><?= $row['angkatan']; ?></td>
-                                                            <td>foto</td>
-
-                                                            <td>
-                                                                <button type="button" class="btn btn-success open-modal-button"
-                                                                    data-toggle="modal" data-target="#modal-edit"
-                                                                    data-nim="<?= $row['nim']; ?>"
-                                                                    data-nama="<?= $row['nama_mahasiswa']; ?>"
-                                                                    data-no_hp="<?= $row['no_hp']; ?>"
+                                                            <td><?= $row['class_name']; ?></td>
+                                                            <td class="text-center">
+                                                                <?= $row['face_encoding']
+                                                                    ? '<i class="fas fa-check-circle text-success" style="font-size: 1.5em;"></i>'
+                                                                    : '<i class="fas fa-times-circle text-danger" style="font-size: 1.5em;"></i>'; ?>
+                                                            </td>
+                                                            <td class="text-center">
+                                                                <button type="button" class="btn btn-primary btn-detail"
+                                                                    data-id="<?= $row['id']; ?>" data-nisn="<?= $row['nisn']; ?>"
+                                                                    data-nama="<?= $row['name']; ?>"
+                                                                    data-phone="<?= $row['phone']; ?>"
                                                                     data-email="<?= $row['email']; ?>"
-                                                                    data-angkatan="<?= $row['angkatan']; ?>">
-                                                                    <i class="fas fa-edit"></i> Edit
+                                                                    data-class_id="<?= $row['class_id']; ?>">
+                                                                    <i class="fa fa-eye"></i>
                                                                 </button>
-
-                                                                <a href="hapus.php?nim=<?= $row['nim']; ?>" class="btn btn-danger"
-                                                                    onclick="return confirm('Apakah anda yakin ingin menghapus data ini?')">
-                                                                    <i class="fas fa-trash"></i>
-                                                                </a>
                                                             </td>
                                                         </tr>
-                                                <?php
+                                                        <?php
                                                     }
                                                 } else {
                                                     echo "<tr><td colspan='7'>Tidak ditemukan</td></tr>";
@@ -160,48 +156,63 @@ if ($_SESSION['peran'] != '0') {
 
             <!-- Main Footer -->
             <?php include '../footer.php' ?>
-
         </div>
 
         <!-- Modal Tambah -->
-        <div class="modal fade" id="modal-tambah">
-            <div class="modal-dialog">
+        <div class="modal fade" id="modal-tambah" tabindex="-1" role="dialog">
+            <div class="modal-dialog" role="document">
                 <div class="modal-content">
-                    <form action="tambah.php" method="POST">
-                        <div class="modal-header bg-info">
-                            <h5 class="modal-title"><i class="fas fa-plus"></i> Tambah Data Siswa</h5>
-                            <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                    <form action="proses.php" method="POST">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">
+                                <i class="fas fa-plus"></i> Tambah Data Siswa
+                            </h5>
+                            <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
                         </div>
+
                         <div class="modal-body">
+                            <input type="hidden" name="aksi" value="tambah">
                             <div class="form-group">
                                 <label>NISN</label>
-                                <input type="text" class="form-control" id="nim" name="nim" required>
+                                <input type="text" class="form-control" id="tambah-nisn" name="nisn" required>
                             </div>
+
                             <div class="form-group">
                                 <label>Nama Siswa</label>
-                                <input type="text" class="form-control" id="nama" name="nama" required>
+                                <input type="text" class="form-control" id="tambah-name" name="name" required>
                             </div>
+
                             <div class="form-group">
                                 <label>No. HP</label>
-                                <input type="text" class="form-control" id="no_hp" name="no_hp" maxlength="12" required>
+                                <input type="text" class="form-control" id="tambah-phone" name="phone" maxlength="12"
+                                    required>
                             </div>
+
                             <div class="form-group">
                                 <label>Email</label>
-                                <input type="email" class="form-control" id="email" name="email" required>
+                                <input type="email" class="form-control" id="tambah-email" name="email" required>
                             </div>
+
                             <div class="form-group">
                                 <label>Kelas</label>
-                                <select class="form-control" id="filterKelas">
-                                    <option value="7A">7A</option>
-                                    <option value="7B">7B</option>
-                                    <option value="8A">8A</option>
-                                    <option value="8B">8B</option>
-                                    <option value="9A">9A</option>
-                                    <option value="9B">9B</option>
+                                <select class="form-control" id="tambah-class" name="class_id" required>
+                                    <option value="">Pilih Kelas</option>
+                                    <?php
+                                    $kelas_query = mysqli_query($conn, "SELECT id, name FROM classes") or die(mysqli_error($conn));
+                                    while ($kelas = mysqli_fetch_array($kelas_query)) {
+                                        echo "<option value='" . $kelas['id'] . "'>" . $kelas['name'] . "</option>";
+                                    }
+                                    ?>
                                 </select>
                             </div>
                         </div>
+
                         <div class="modal-footer justify-content-between">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-save"></i> Simpan
                             </button>
@@ -210,138 +221,154 @@ if ($_SESSION['peran'] != '0') {
                 </div>
             </div>
         </div>
-
-
-
-
-        <!-- Modal Reset -->
-        <div class="modal fade" id="modal-reset">
-            <div class="modal-dialog modal-sm">
+        <!-- modal edit -->
+        <div class="modal fade" id="modal-edit" tabindex="-1" role="dialog">
+            <div class="modal-dialog" role="document">
                 <div class="modal-content">
-                    <form action="reset.php" method="POST">
-                        <div class="modal-header bg-danger">
-                            <h5 class="modal-title"><i class="fas fa-undo"></i> Reset Data Siswa</h5>
-                            <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="form-group">
-                                <label>Password</label>
-                                <input type="password" name="password" maxlength="100" class="form-control" placeholder="Masukkan password">
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="submit" name="reset" class="btn btn-danger btn-sm btn-block">
-                                <i class="fas fa-car"></i> RESET DATA
+                    <form action="proses.php" method="POST">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">
+                                <i class="fas fa-edit"></i> Edit Data Siswa
+                            </h5>
+                            <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
                             </button>
                         </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- modal edit start -->
-        <div class="modal fade" id="modal-edit">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <form action="edit.php" method="POST">
-                        <div class="modal-header bg-primary">
-                            <h5 class="modal-title"><i class="fas fa-edit"></i> Edit Data Siswa</h5>
-                        </div>
                         <div class="modal-body">
-                            <div class="card-body">
-                                <div class="form-group">
-                                    <label>NISN</label>
-                                    <input type="text" class="form-control" id="nim" name="nim" readonly>
-                                </div>
-                                <div class="form-group">
-                                    <label>Nama Siswa</label>
-                                    <input type="text" class="form-control" id="nama" name="nama" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>No. HP</label>
-                                    <input type="text" class="form-control" id="no_hp" name="no_hp" maxlength="12" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Email</label>
-                                    <input type="email" class="form-control" id="email" name="email" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Kelas</label>
-                                    <select class="form-control" id="filterKelas">
-                                        <option value="7A">7A</option>
-                                        <option value="7B">7B</option>
-                                        <option value="8A">8A</option>
-                                        <option value="8B">8B</option>
-                                        <option value="9A">9A</option>
-                                        <option value="9B">9B</option>
-                                    </select>
-                                </div>
+                            <input type="hidden" name="aksi" value="edit">
+                            <input type="hidden" id="edit-id" name="id">
+                            <div class="form-group">
+                                <label>NISN</label>
+                                <input type="text" class="form-control" id="edit-nisn" name="nisn" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Nama Siswa</label>
+                                <input type="text" class="form-control" id="edit-name" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>No. HP</label>
+                                <input type="text" class="form-control" id="edit-phone" name="phone" maxlength="12"
+                                    required>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" class="form-control" id="edit-email" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Kelas</label>
+                                <select class="form-control" id="edit-class" name="class_id" required>
+                                    <?php
+                                    $kelas_query = mysqli_query($conn, "SELECT id, name FROM classes") or die(mysqli_error($conn));
+                                    while ($kelas = mysqli_fetch_array($kelas_query)) {
+                                        echo "<option value='" . $kelas['id'] . "'>" . $kelas['name'] . "</option>";
+                                    }
+                                    ?>
+                                </select>
                             </div>
                         </div>
+
                         <div class="modal-footer justify-content-between">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-save"></i> Simpan
                             </button>
                         </div>
                     </form>
-
                 </div>
             </div>
         </div>
-        </div>
-
-        <!-- modal import start -->
-        <div class="modal fade" id="modal-import">
-            <div class="modal-dialog modal-md">
-                <div class="modal-content">
-                    <form action="import.php" method="POST" enctype="multipart/form-data">
-                        <div class="modal-header bg-success text-white">
-                            <h5 class="modal-title"><i class="fas fa-file-import"></i> Import Data Siswa</h5>
-                            <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="form-group">
-                                <label>Ambil File Excel (.xlsx / .xls)</label>
-                                <input type="file" name="file_import" class="form-control" accept=".xlsx, .xls" required>
-                            </div>
-                            <a href="download_file_import.php" class="btn btn-info mt-2">
-                                <i class="fas fa-download"></i> Download Template
-                            </a>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="submit" name="import_mahasiswa" class="btn btn-primary btn-block">
-                                <i class="fas fa-upload"></i> Import File
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <!-- modal import end-->
-
-        <!-- modal export start -->
-
-        <!-- modal export end -->
 
         <?php include '../scritp.php'; ?>
 
         <script>
-            $(document).on("click", ".open-modal-button", function() {
-                var nim = $(this).data('nim');
-                var nama = $(this).data('nama');
-                var no_hp = $(this).data('no_hp');
-                var email = $(this).data('email');
-                var angkatan = $(this).data('angkatan');
+            $(document).on('click', '.open-modal-button', function () {
+                const id = $(this).data('id');
+                const nisn = $(this).data('nisn');
+                const nama = $(this).data('nama');
+                const phone = $(this).data('phone');
+                const email = $(this).data('email');
+                const kelas = $(this).data('class_id');
 
-                $('#nim').val(nim);
-                $('#nama').val(nama);
-                $('#no_hp').val(no_hp);
-                $('#email').val(email);
-                $('#angkatan').val(angkatan);
+                // Isi field modal edit
+                $('#edit-id').val(id);
+                $('#edit-nisn').val(nisn);
+                $('#edit-name').val(nama);
+                $('#edit-phone').val(phone);
+                $('#edit-email').val(email);
+                $('#edit-class').val(kelas);
             });
         </script>
+        <script>
+            $(document).ready(function () {
+                let activeCell = null; // untuk melacak kolom yang sedang dibuka
 
+                // Saat tombol "Detail" diklik
+                $(document).on('click', '.btn-detail', function (e) {
+                    e.stopPropagation(); // cegah event klik dari bubble ke document
 
+                    const btn = $(this);
+                    const td = btn.closest('td');
+                    const id = btn.data('id');
+                    const nisn = btn.data('nisn');
+                    const nama = btn.data('nama');
+                    const phone = btn.data('phone');
+                    const email = btn.data('email');
+                    const class_id = btn.data('class_id');
+
+                    // Simpan referensi kolom yang aktif
+                    activeCell = td;
+
+                    // Ganti tombol "Detail" jadi tiga tombol aksi
+                    td.html(`
+            <a href="face_register.php?id=${id}" class="btn btn-success">
+                <i class="fas fa-camera"></i> Register Foto
+            </a>
+            <button type="button" class="btn btn-warning open-modal-button"
+                data-toggle="modal" data-target="#modal-edit"
+                data-id="${id}" data-nisn="${nisn}" data-nama="${nama}"
+                data-phone="${phone}" data-email="${email}"
+                data-class_id="${class_id}">
+                <i class="fas fa-edit"></i> Edit
+            </button>
+            <a href="proses.php?aksi=hapus&id=${id}" class="btn btn-danger"
+                onclick="return confirm('Apakah anda yakin ingin menghapus data ini?')">
+                <i class="fas fa-trash"></i> Hapus
+            </a>
+        `);
+                });
+
+                // Saat klik di luar kolom aksi, kembalikan ke tombol Detail
+                $(document).on('click', function (e) {
+                    if (activeCell && !$(e.target).closest('.aksi-cell').length) {
+                        const td = activeCell;
+                        const id = td.find('[data-id]').data('id');
+                        const nisn = td.find('[data-nisn]').data('nisn');
+                        const nama = td.find('[data-nama]').data('nama');
+                        const phone = td.find('[data-phone]').data('phone');
+                        const email = td.find('[data-email]').data('email');
+                        const class_id = td.find('[data-class_id]').data('class_id');
+
+                        // Balik ke tombol Detail
+                        td.html(`
+                <button type="button"
+                    class="btn btn-primary btn-detail"
+                    data-id="${id || ''}"
+                    data-nisn="${nisn || ''}"
+                    data-nama="${nama || ''}"
+                    data-phone="${phone || ''}"
+                    data-email="${email || ''}"
+                    data-class_id="${class_id || ''}">
+                    <i class="fa fa-eye"></i>
+                </button>
+            `);
+
+                        activeCell = null;
+                    }
+                });
+            });
+        </script>
     </body>
 
     </html>

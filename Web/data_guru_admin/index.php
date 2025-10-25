@@ -6,7 +6,7 @@ if ($_SESSION['peran'] != '0') {
   session_destroy();
   header("location:../auth");
 }
-$query_dosen = mysqli_query($conn, "SELECT * FROM tb_dosen ORDER BY nidn DESC");
+$query_dosen = mysqli_query($conn, "SELECT * FROM teachers ORDER BY id ASC");
 
 ?>
 <!DOCTYPE html>
@@ -57,9 +57,9 @@ $query_dosen = mysqli_query($conn, "SELECT * FROM tb_dosen ORDER BY nidn DESC");
                 </div>
                 <!-- /.card-header -->
                 <div class="card-body">
-                  <?php if (isset($_GET['error']) && $_GET['error'] == 'nidn_nik_sudah_ada') { ?>
+                  <?php if (isset($_GET['error']) && $_GET['error'] == 'nip_nik_sudah_ada') { ?>
                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                      <strong>Gagal!</strong> NIDN-NIK sudah terdaftar, silakan gunakan NIDN-NIK lain.
+                      <strong>Gagal!</strong> nip-NIK sudah terdaftar, silakan gunakan nip-NIK lain.
                       <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                       </button>
@@ -67,28 +67,19 @@ $query_dosen = mysqli_query($conn, "SELECT * FROM tb_dosen ORDER BY nidn DESC");
                   <?php } ?>
 
                   <!-- buton tambah dosen start -->
-                  <button class="btn btn-info btn-md" data-toggle="modal" data-target="#addModal">
+                  <button class="btn btn-primary btn-md" data-toggle="modal" data-target="#addModal">
                     <i class="fas fa-plus"></i> Tambah Data
                   </button>
                   <!-- buton tambah dosen end -->
-
-                  <!-- button pdf start -->
-                  <a href="pdf.php" class="btn btn-primary ml-2"><i class="fas fa-file-pdf"></i> PDF</a>
-                  <!-- button pdf end -->
-
-                  <!-- tombol Excel srart -->
-                  <a href="excel.php" class="btn btn-success ml-2"><i class="fas fa-file-excel"></i> Export Excel</a>
-                  <!-- tombol Excel end -->
-
                   <p></p>
                   <table id="example1" class="table table-bordered table-striped">
                     <thead>
                       <tr>
                         <th>No</th>
-                        <th>NIDN</th>
+                        <th>NIP</th>
                         <th>Nama Guru</th>
                         <th>Gelar</th>
-                        <th>No Handphone</th>
+                        <th>No. Handphone</th>
                         <th>Email</th>
                         <th>Aksi</th>
                       </tr>
@@ -99,22 +90,20 @@ $query_dosen = mysqli_query($conn, "SELECT * FROM tb_dosen ORDER BY nidn DESC");
                       while ($row = mysqli_fetch_assoc($query_dosen)) { ?>
                         <tr>
                           <td><?= $no++; ?></td>
-                          <td><?= $row['nidn']; ?></td>
-                          <td><?= $row['nama_dosen']; ?></td>
+                          <td><?= $row['nip']; ?></td>
+                          <td><?= $row['name']; ?></td>
                           <td><?= $row['gelar']; ?></td>
                           <td><?= $row['no_hp']; ?></td>
                           <td><?= $row['email']; ?></td>
                           <td>
-                            <button class="btn btn-sm btn-warning btn-edit-dosen" data-toggle="modal" data-target="#editModal"
-                              data-nidn="<?= $row['nidn']; ?>" data-nama="<?= $row['nama_dosen']; ?>"
-                              data-gelar="<?= $row['gelar']; ?>" data-nohp="<?= $row['no_hp']; ?>"
-                              data-email="<?= $row['email']; ?>">
+                            <button class="btn btn-sm btn-warning btn-edit-dosen" data-toggle="modal"
+                              data-target="#editModal" data-id="<?= $row['id']; ?>" data-nip="<?= $row['nip']; ?>"
+                              data-name="<?= $row['name']; ?>" data-gelar="<?= $row['gelar']; ?>"
+                              data-nohp="<?= $row['no_hp']; ?>" data-email="<?= $row['email']; ?>">
                               <i class="fas fa-edit"></i> Edit
                             </button>
-
                             <button class="btn btn-sm btn-danger btn-delete-dosen" data-toggle="modal"
-                              data-target="#deleteModal" data-nidn="<?= $row['nidn']; ?>"
-                              data-nama="<?= $row['nama_dosen']; ?>">
+                              data-target="#deleteModal" data-id="<?= $row['id']; ?>" data-name="<?= $row['name']; ?>">
                               <i class="fas fa-trash"></i> Hapus
                             </button>
                           </td>
@@ -140,22 +129,23 @@ $query_dosen = mysqli_query($conn, "SELECT * FROM tb_dosen ORDER BY nidn DESC");
 
   <!-- Modal Tambah -->
   <div class="modal fade" id="addModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-md">
       <div class="modal-content">
         <form action="proses_dosen.php" method="post">
-          <div class="modal-header">
+          <div class="modal-header bg-primary text-white">
             <h5 class="modal-title"><i class="fas fa-plus"></i> Tambah Data Guru</h5>
             <button type="button" class="close" data-dismiss="modal">&times;</button>
           </div>
           <div class="modal-body">
             <input type="hidden" name="aksi" value="tambah">
+            <input type="hidden" name="id">
             <div class="form-group">
-              <label for="nidn_nik">NIDN</label>
-              <input class="form-control mb-2" name="nidn" placeholder="NIDN" required>
+              <label for="nip_nik">NIP</label>
+              <input class="form-control mb-2" name="nip" placeholder="NIP" required>
             </div>
             <div class="form-group">
-              <label for="nama_dosen">Nama Guru</label>
-              <input class="form-control mb-2" name="nama_dosen" placeholder="Nama Guru" required>
+              <label for="name">Nama Guru</label>
+              <input class="form-control mb-2" name="name" placeholder="Nama Guru" required>
             </div>
             <div class="form-group">
               <label for="gelar">Gelar</label>
@@ -170,9 +160,11 @@ $query_dosen = mysqli_query($conn, "SELECT * FROM tb_dosen ORDER BY nidn DESC");
               <input class="form-control mb-2" name="email" placeholder="Email" required>
             </div>
           </div>
-          <div class="modal-footer">
+          <div class="modal-footer justify-content-between">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal"><i class="fas fa-times"></i>
+              Batal
+            </button>
             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
-            <button type="button" class="btn btn-secondary" data-dismiss="modal"><i class="fas fa-times"></i> Batal</button>
           </div>
         </form>
       </div>
@@ -190,22 +182,23 @@ $query_dosen = mysqli_query($conn, "SELECT * FROM tb_dosen ORDER BY nidn DESC");
           </div>
           <div class="modal-body">
             <input type="hidden" name="aksi" value="edit">
-            <input type="hidden" name="nidn_nik" id="edit-nidn">
+            <input type="hidden" name="id" id="edit-id">
+            <input type="hidden" name="nip" id="edit-nip">
             <div class="form-group">
-              <label for="edit-nidn-display">NIDN</label>
-              <input class="form-control mb-2" id="edit-nidn-display" disabled>
+              <label for="edit-nip-display">nip</label>
+              <input class="form-control mb-2" id="edit-nip-display" disabled>
             </div>
             <div class="form-group">
-              <label for="edit-nama">Nama Guru</label>
-              <input class="form-control mb-2" name="nama_dosen" id="edit-nama">
+              <label for="edit-name">Nama Guru</label>
+              <input class="form-control mb-2" name="name" id="edit-name">
             </div>
             <div class="form-group">
               <label for="edit-gelar">Gelar</label>
-              <input class="form-control mb-2" name="gelar" id="edit-gelar">
+              <input class="form-control mb-2" name="gelar" id="edit-gelar" maxlength="12">
             </div>
             <div class="form-group">
               <label for="edit-nohp">No. Handphone</label>
-              <input class="form-control mb-2" name="no_hp" id="edit-nohp">
+              <input class="form-control mb-2" name="no_hp" id="edit-nohp" maxlength="15">
             </div>
             <div class="form-group">
               <label for="edit-email">Email</label>
@@ -214,7 +207,8 @@ $query_dosen = mysqli_query($conn, "SELECT * FROM tb_dosen ORDER BY nidn DESC");
           </div>
           <div class="modal-footer">
             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update</button>
-            <button type="button" class="btn btn-secondary" data-dismiss="modal"><i class="fas fa-times"></i> Batal</button>
+            <button type="button" class="btn btn-secondary" data-dismiss="modal"><i class="fas fa-times"></i>
+              Batal</button>
           </div>
         </form>
       </div>
@@ -232,12 +226,13 @@ $query_dosen = mysqli_query($conn, "SELECT * FROM tb_dosen ORDER BY nidn DESC");
           </div>
           <div class="modal-body">
             <input type="hidden" name="aksi" value="hapus">
-            <input type="hidden" name="nidn" id="delete-nidn">
-            <p>Apakah yakin ingin menghapus <b id="delete-nama"></b>?</p>
+            <input type="hidden" name="id" id="delete-id">
+            <p>Apakah yakin ingin menghapus <b id="delete-name"></b>?</p>
           </div>
           <div class="modal-footer">
             <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Hapus</button>
-            <button type="button" class="btn btn-secondary" data-dismiss="modal"><i class="fas fa-times"></i> Batal</button>
+            <button type="button" class="btn btn-secondary" data-dismiss="modal"><i class="fas fa-times"></i>
+              Batal</button>
           </div>
         </form>
       </div>
@@ -246,30 +241,32 @@ $query_dosen = mysqli_query($conn, "SELECT * FROM tb_dosen ORDER BY nidn DESC");
 
   <?php include "../scritp.php"; ?>
   <script>
-    $(document).ready(function() {
+    $(document).ready(function () {
       // Handler untuk modal edit dosen
-      $(document).on("click", ".btn-edit-dosen", function() {
-        var nidn = $(this).data("nidn");
-        var nama = $(this).data("nama");
+      $(document).on("click", ".btn-edit-dosen", function () {
+        var id = $(this).data("id");
+        var nip = $(this).data("nip");
+        var name = $(this).data("name");
         var gelar = $(this).data("gelar");
         var nohp = $(this).data("nohp");
         var email = $(this).data("email");
 
-        $("#edit-nidn").val(nidn);
-        $("#edit-nidn-display").val(nidn);
-        $("#edit-nama").val(nama);
+        $("#edit-id").val(id);
+        $("#edit-nip").val(nip);
+        $("#edit-nip-display").val(nip);
+        $("#edit-name").val(name);
         $("#edit-gelar").val(gelar);
         $("#edit-nohp").val(nohp);
         $("#edit-email").val(email);
       });
 
       // Handler untuk modal delete dosen
-      $(document).on("click", ".btn-delete-dosen", function() {
-        var nidn = $(this).data("nidn");
-        var nama = $(this).data("nama");
+      $(document).on("click", ".btn-delete-dosen", function () {
+        var id = $(this).data("id");
+        var name = $(this).data("name");
 
-        $("#delete-nidn").val(nidn);
-        $("#delete-nama").text(nama);
+        $("#delete-id").val(id);
+        $("#delete-name").text(name);
       });
     });
   </script>
