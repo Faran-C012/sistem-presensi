@@ -1,6 +1,6 @@
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from app.services.face_encoder import face_encoder
-from app.services.presensi_service import presensi_service
+from services.presensi_service import presensi_service
 import os
 import uuid
 from datetime import datetime

@@ -10,7 +10,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# CORS Middleware
+# CORS Middlewares
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # Ganti dengan domain web PHP di production
