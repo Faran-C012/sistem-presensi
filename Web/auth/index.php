@@ -4,18 +4,53 @@ ini_set('display_errors', 1);
 
 require_once '../db/config.php';
 session_start();
+
+// Handle login
+$error = '';
+if (isset($_POST['login'])) {
+  $input_username = trim(mysqli_real_escape_string($conn, $_POST['username']));
+  $input_password = sha1(trim(mysqli_real_escape_string($conn, $_POST['pass'])));
+
+  $query_cek = mysqli_query($conn, "SELECT * FROM users WHERE username='$input_username' AND password='$input_password'") or die(mysqli_error($conn));
+  $return_value = mysqli_num_rows($query_cek);
+
+  if ($return_value > 0) {
+    $array = mysqli_fetch_assoc($query_cek);
+    $peran = $array['peran'];
+    $id_pengguna = $array['id'];
+    $nama = $array['nama'];
+    $teacher_id = $array['teacher_id']; // Pastikan kolom ini ada di tabel users
+
+    $_SESSION['username'] = $input_username;
+    $_SESSION['peran'] = $peran;
+    $_SESSION['id_pengguna'] = $id_pengguna;
+    $_SESSION['teacher_id'] = $teacher_id;
+    $_SESSION['nama'] = $nama;
+
+    if ($peran == "0") {
+      header("Location: ../dashboard_admin");
+      exit;
+    } elseif ($peran == "1") {
+      header("Location: ../dashboard_guru");
+      exit;
+    }
+  } else {
+    $error = 'Username atau password salah!';
+  }
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - MTs Muhammadiyah</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="min-h-screen w-full flex">
 
+<body class="min-h-screen w-full flex">
   <!-- Kolom kiri: Form Login -->
   <div class="w-full md:w-1/3 flex items-center justify-center bg-blue-600 backdrop-blur-xl p-10 relative z-10">
     <div class="w-full max-w-sm">
@@ -26,7 +61,7 @@ session_start();
         <p class="text-blue-200 text-sm italic mt-1">"Berilmu, Berakhlak, Berprestasi"</p>
       </div>
 
-      <?php if (!empty($error)) : ?>
+      <?php if (!empty($error)): ?>
         <div class="mb-4 p-3 rounded bg-red-100 text-red-700 text-sm font-medium text-center">
           <?= $error ?>
         </div>
@@ -36,7 +71,8 @@ session_start();
         <div>
           <label class="block text-sm font-semibold text-white">Username</label>
           <input type="text" name="username" required placeholder="Masukkan Username"
-            class="w-full mt-1 px-4 py-2 border border-blue-400 rounded-lg bg-white/10 text-white placeholder-blue-200 focus:ring-2 focus:ring-blue-400 focus:outline-none">
+            class="w-full mt-1 px-4 py-2 border border-blue-400 rounded-lg bg-white/10 text-white placeholder-blue-200 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+            value="<?= isset($_POST['username']) ? htmlspecialchars($_POST['username']) : '' ?>">
         </div>
 
         <div>
@@ -65,39 +101,6 @@ session_start();
     <img src="../src/img/MTs.png" alt="Foto Sekolah" class="absolute inset-0 w-full h-full object-cover">
     <div class="absolute inset-0 bg-blue-900/40"></div>
   </div>
-
-  <?php
-  if (isset($_POST['login'])) {
-
-    $input_username = trim(mysqli_real_escape_string($conn, $_POST['username']));
-    $input_password = sha1(trim(mysqli_real_escape_string($conn, $_POST['pass'])));
-
-    $query_cek = mysqli_query($conn, "SELECT * FROM tb_pengguna WHERE username='$input_username' AND password='$input_password'") or die(mysqli_error($conn));
-    $return_value = mysqli_num_rows($query_cek);
-
-    if ($return_value > 0) {
-      $array = mysqli_fetch_assoc($query_cek);
-      $peran = $array['peran'];
-      $id_pengguna = $array['id_pengguna'];
-      $nama = $array['nama'];
-
-      $_SESSION['username'] = $input_username;
-      $_SESSION['peran'] = $peran;
-      $_SESSION['id_pengguna'] = $id_pengguna;
-      $_SESSION['nama'] = $nama;
-
-      if ($peran == "0") {
-        echo "<script>window.location = '../dashboard_admin'</script>";
-      } elseif ($peran == "1") {
-        echo "<script>window.location = '../dashboard_dosen'</script>";
-      } elseif ($peran == "2") {
-        echo "<script>window.location = '../dashboard_mahasiswa'</script>";
-      }
-    } else {
-      echo "<script>alert('Username atau password salah!')</script>";
-      echo "<script>window.location='../auth'</script>";
-    }
-  }
-  ?>
 </body>
+
 </html>

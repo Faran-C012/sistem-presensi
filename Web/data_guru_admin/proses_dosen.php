@@ -8,46 +8,45 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
   $aksi = $_POST['aksi'];
 
   if ($aksi == 'tambah') {
-    $nidn_nik = $_POST['nidn'];
-    $nama_dosen = $_POST['nama_dosen'];
+    $nip = $_POST['nip'];
+    $name = $_POST['name'];
     $gelar = $_POST['gelar'];
     $no_hp = $_POST['no_hp'];
     $email = $_POST['email'];
-    $password = sha1($nidn_nik);
+    $password = sha1($nip);
     $peran = 1;
 
-    $cek = mysqli_query($conn, "SELECT nidn FROM tb_dosen WHERE nidn='$nidn_nik'");
+    $cek = mysqli_query($conn, "SELECT nip FROM teachers WHERE nip='$nip'");
     if (mysqli_num_rows($cek) > 0) {
-      header("Location: index.php?error=nidn_sudah_ada");
+      header("Location: index.php?error=nip_sudah_ada");
       exit();
     }
-    $query_penguna = mysqli_query($conn,"INSERT tb_pengguna (username, password, peran, nama) VALUES ('$nidn_nik', '$password', '$peran', '$nama_dosen')") or die (mysqli_error($conn));
+    $query_penguna = mysqli_query($conn, "INSERT users (username, password, peran, name) VALUES ('$nip', '$password', '$peran', '$name')") or die(mysqli_error($conn));
 
-    $sql = "INSERT INTO tb_dosen (nidn, nama_dosen, gelar, no_hp, email) 
-                VALUES ('$nidn_nik','$nama_dosen','$gelar','$no_hp','$email')";
+    $sql = "INSERT INTO teachers (nip, name, gelar, no_hp, email) 
+                VALUES ('$nip','$name','$gelar','$no_hp','$email')";
     mysqli_query($conn, $sql);
 
   } elseif ($aksi == 'edit') {
-    $nidn_nik = $_POST['nidn'];
-    $nama_dosen = $_POST['nama_dosen'];
+    $id = $_POST['id'];
+    $nip = $_POST['nip'];
+    $name = $_POST['name'];
     $gelar = $_POST['gelar'];
     $no_hp = $_POST['no_hp'];
     $email = $_POST['email'];
-    $peran = "1";
-    
 
-    $sql = "UPDATE tb_dosen SET 
-                    nidn='$nidn_nik', 
-                    nama_dosen='$nama_dosen', 
+    $sql = "UPDATE teachers SET 
+                    nip='$nip', 
+                    name='$name', 
                     gelar='$gelar', 
                     no_hp='$no_hp', 
                     email='$email' 
-                WHERE nidn=$nidn_nik";
+                WHERE id='$id'";
     mysqli_query($conn, $sql);
 
   } elseif ($aksi == 'hapus') {
-    $nidn_nik = $_POST['nidn'];
-    $sql = "DELETE FROM tb_dosen WHERE nidn='$nidn_nik'";
+    $id = $_POST['id'];
+    $sql = "DELETE FROM teachers WHERE id='$id'";
     mysqli_query($conn, $sql);
 
   }

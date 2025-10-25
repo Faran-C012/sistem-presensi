@@ -36,7 +36,7 @@
 
 <!-- Page specific script -->
 <script>
-    $(function() {
+    $(function () {
         $("#example1").DataTable({
             "responsive": true,
             "lengthChange": false,
@@ -52,5 +52,33 @@
             "autoWidth": false,
             "responsive": true,
         });
-});
+    });
+
+    // Dark Mode Toggle
+    $(document).ready(function () {
+        const darkModeToggle = $('#darkModeToggle');
+        const darkModeIcon = darkModeToggle.find('i');
+
+        // Check saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        setTheme(savedTheme);
+
+        darkModeToggle.click(function () {
+            const currentTheme = $('html').attr('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            setTheme(newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        function setTheme(theme) {
+            $('html').attr('data-theme', theme);
+            if (theme === 'dark') {
+                darkModeIcon.removeClass('fa-moon').addClass('fa-sun');
+                $('html').addClass('dark-mode');
+            } else {
+                darkModeIcon.removeClass('fa-sun').addClass('fa-moon');
+                $('html').removeClass('dark-mode');
+            }
+        }
+    });
 </script>
